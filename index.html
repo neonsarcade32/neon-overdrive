@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#07080f">
+  <title>NEON OVERDRIVE</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="NEON OVERDRIVE arena"></canvas>
+
+  <!-- In-Run Cyber-Arcade HUD -->
+  <header id="hud" class="hud hidden" aria-live="off">
+    <div class="hud-row">
+      <div class="hud-bars">
+        <div class="bar-group bar-hp">
+          <div class="bar-label">
+            <span>HULL</span>
+            <span id="hud-hp">100 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-hp-bar" class="bar-fill hp-fill"></div>
+          </div>
+        </div>
+
+        <div class="bar-group bar-xp">
+          <div class="bar-label">
+            <span id="hud-level">LV 1</span>
+            <span id="hud-xp">0 / 65</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-xp-bar" class="bar-fill xp-fill"></div>
+          </div>
+        </div>
+
+        <div class="bar-group bar-od">
+          <div class="bar-label">
+            <span>OVERDRIVE [E]</span>
+            <span id="hud-overdrive">0%</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-overdrive-bar" class="bar-fill od-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill">
+          <span class="pill-key">WAVE</span>
+          <span id="hud-wave" class="pill-val">WAVE 1</span>
+        </div>
+        <div class="hud-pill">
+          <span class="pill-key">TIME</span>
+          <span id="hud-timer" class="pill-val">26.0s</span>
+        </div>
+        <div class="hud-pill">
+          <span class="pill-key">SCORE</span>
+          <span id="hud-score" class="pill-val">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="pill-key">COMBO</span>
+          <span id="hud-combo" class="pill-val">x1 (0)</span>
+        </div>
+        <div class="hud-pill pill-shards">
+          <span class="pill-key">SHARDS</span>
+          <span id="hud-shards" class="pill-val">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-aim" class="hud-btn" type="button" title="Toggle Auto / Manual Aim [Q]">AUTO</button>
+        <button id="btn-mute-sfx" class="hud-btn" type="button" aria-pressed="false" title="Toggle SFX [M]">SFX ON</button>
+        <button id="btn-mute-music" class="hud-btn" type="button" aria-pressed="false" title="Toggle Music">BGM ON</button>
+        <button id="btn-pause" class="hud-btn hud-btn-accent" type="button" title="Pause [P / Esc]">PAUSE</button>
+      </div>
+    </div>
+
+    <div id="hud-boss" class="hud-boss hidden">
+      <div class="boss-header">
+        <span id="hud-boss-name">HEXA-WARDEN</span>
+      </div>
+      <div class="boss-track">
+        <div id="hud-boss-hp-bar" class="boss-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Automatic Touch Overlay (shown only when direct touch input is active during a run) -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <button id="touch-pause" class="touch-btn touch-pause-btn" type="button" aria-label="Pause Game">PAUSE</button>
+    <div class="touch-actions">
+      <button id="touch-overdrive" class="touch-btn touch-od-btn" type="button" aria-label="Activate Overdrive">OVERDRIVE</button>
+      <button id="touch-dash" class="touch-btn touch-dash-btn" type="button" aria-label="Dash">DASH</button>
+    </div>
+  </div>
+
+  <!-- Hangar / Title Modal -->
+  <section id="hangar-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hangar-title">
+    <div class="modal-panel hangar-panel">
+      <header class="hangar-header">
+        <div class="title-block">
+          <p class="eyebrow">CYBER-ARCADE ARENA ROGUELITE</p>
+          <h1 id="hangar-title" class="game-title">NEON OVERDRIVE</h1>
+        </div>
+        <div class="hangar-stats">
+          <div class="stat-box">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="hangar-high-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">BEST WAVE</span>
+            <span id="hangar-best-wave" class="stat-value">0</span>
+          </div>
+          <div class="stat-box stat-shards">
+            <span class="stat-label">NEON SHARDS</span>
+            <span id="hangar-shards" class="stat-value">0</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="hangar-body">
+        <section class="hangar-section">
+          <div class="section-head">
+            <h2>SELECT CHASSIS</h2>
+            <span class="section-hint">Choose your frame &amp; starting weapon</span>
+          </div>
+          <div id="chassis-list" class="chassis-grid"></div>
+        </section>
+
+        <section class="hangar-section">
+          <div class="section-head">
+            <h2>ARMORY MODULES</h2>
+            <span class="section-hint">Permanent cybernetic upgrades</span>
+          </div>
+          <div id="armory-list" class="armory-grid"></div>
+        </section>
+      </div>
+
+      <footer class="hangar-footer">
+        <div class="controls-strip">
+          <span><b>WASD/Arrows</b> Move</span>
+          <span><b>Space/Shift/R-Click</b> Dash</span>
+          <span><b>E</b> Overdrive</span>
+          <span><b>Q</b> Auto/Manual</span>
+          <span><b>M</b> Mute</span>
+          <span><b>P/Esc</b> Pause</span>
+        </div>
+        <button id="btn-play" class="btn-primary btn-launch" type="button">LAUNCH OVERDRIVE</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Level-Up Modal -->
+  <section id="levelup-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="levelup-title">
+    <div class="modal-panel levelup-panel">
+      <header class="modal-head">
+        <p class="eyebrow">SYSTEM UPGRADE READY</p>
+        <h2 id="levelup-title">CHOOSE OVERCLOCK MODULE</h2>
+        <p class="modal-sub">Press <b>1</b>, <b>2</b>, or <b>3</b> or tap a card to install</p>
+      </header>
+      <div id="upgrade-cards" class="upgrade-grid"></div>
+      <footer class="modal-actions">
+        <button id="btn-reroll" class="btn-secondary" type="button">REROLL (2)</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Pause Modal -->
+  <section id="pause-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-panel compact-panel">
+      <header class="modal-head">
+        <p class="eyebrow">SIMULATION SUSPENDED</p>
+        <h2 id="pause-title">SYSTEM PAUSED</h2>
+      </header>
+      <div class="modal-stack">
+        <button id="btn-resume" class="btn-primary" type="button">RESUME RUN</button>
+        <button id="btn-restart-pause" class="btn-secondary" type="button">RESTART RUN</button>
+        <button id="btn-hangar-pause" class="btn-ghost" type="button">RETURN TO HANGAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Over Modal -->
+  <section id="gameover-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <div class="modal-panel compact-panel">
+      <header class="modal-head">
+        <p class="eyebrow eyebrow-danger">CHASSIS OFFLINE</p>
+        <h2 id="gameover-title">RUN TERMINATED</h2>
+      </header>
+      <div id="gameover-shards" class="shards-reward">+0 SHARDS</div>
+      <div id="gameover-stats" class="gameover-stats"></div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="btn-primary" type="button">RETRY [R]</button>
+        <button id="btn-hangar-gameover" class="btn-secondary" type="button">HANGAR</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
